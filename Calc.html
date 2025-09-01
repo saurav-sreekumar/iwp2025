@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Retro Calculator</title>
+  <style>
+    body {
+      background: #eaeaea;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    .calculator {
+      background: #fdfdfd;
+      border: 2px solid #000;
+      padding: 20px;
+      border-radius: 4px;
+      box-shadow: 4px 4px 0 #000;
+      width: 260px;
+    }
+
+    .display {
+      background: #000;
+      color: #00ff00;
+      font-size: 24px;
+      text-align: right;
+      padding: 10px;
+      border: 2px solid #000;
+      margin-bottom: 10px;
+      height: 40px;
+      overflow-x: auto;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    button {
+      background: #dcdcdc;
+      border: 2px solid #000;
+      padding: 15px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.1s;
+      font-family: 'Courier New', monospace;
+    }
+
+    button:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .operator {
+      background: #bbb;
+    }
+
+    .equals {
+      grid-column: span 2;
+      background: #888;
+      color: white;
+    }
+
+    .zero {
+      grid-column: span 2;
+    }
+  </style>
+</head>
+<body>
+
+<div class="calculator">
+  <div class="display" id="display">0</div>
+  <div class="buttons">
+    <button onclick="clearDisplay()">C</button>
+    <button onclick="toggleSign()">±</button>
+    <button onclick="appendOperator('%')">%</button>
+    <button class="operator" onclick="appendOperator('/')">/</button>
+
+    <button onclick="appendNumber('7')">7</button>
+    <button onclick="appendNumber('8')">8</button>
+    <button onclick="appendNumber('9')">9</button>
+    <button class="operator" onclick="appendOperator('*')">*</button>
+
+    <button onclick="appendNumber('4')">4</button>
+    <button onclick="appendNumber('5')">5</button>
+    <button onclick="appendNumber('6')">6</button>
+    <button class="operator" onclick="appendOperator('-')">-</button>
+
+    <button onclick="appendNumber('1')">1</button>
+    <button onclick="appendNumber('2')">2</button>
+    <button onclick="appendNumber('3')">3</button>
+    <button class="operator" onclick="appendOperator('+')">+</button>
+
+    <button class="zero" onclick="appendNumber('0')">0</button>
+    <button onclick="appendDot()">.</button>
+    <button class="equals" onclick="calculate()">=</button>
+  </div>
+</div>
+
+<script>
+  let display = document.getElementById('display');
+  let currentInput = '';
+  let hasDecimal = false;
+
+  function appendNumber(num) {
+    if (display.innerText === '0' || currentInput === 'Error') {
+      currentInput = num;
+    } else {
+      currentInput += num;
+    }
+    display.innerText = currentInput;
+  }
+
+  function appendOperator(op) {
+    if (currentInput === '' || currentInput.endsWith(' ') || currentInput === 'Error') return;
+    currentInput += ' ' + op + ' ';
+    hasDecimal = false;
+    display.innerText = currentInput;
+  }
+
+  function appendDot() {
+    if (!hasDecimal) {
+      currentInput += '.';
+      hasDecimal = true;
+      display.innerText = currentInput;
+    }
+  }
+
+  function clearDisplay() {
+    currentInput = '';
+    hasDecimal = false;
+    display.innerText = '0';
+  }
+
+  function toggleSign() {
+    try {
+      let tokens = currentInput.trim().split(' ');
+      let last = tokens[tokens.length - 1];
+      if (!isNaN(last)) {
+        tokens[tokens.length - 1] = (parseFloat(last) * -1).toString();
+        currentInput = tokens.join(' ');
+        display.innerText = currentInput;
+      }
+    } catch {
+      display.innerText = 'Error';
+      currentInput = 'Error';
+    }
+  }
+
+  function calculate() {
+    try {
+      let result = eval(currentInput.replace(/%/g, '*0.01'));
+      if (result === Infinity || isNaN(result)) throw "error";
+      display.innerText = result;
+      currentInput = result.toString();
+      hasDecimal = currentInput.includes('.');
+    } catch {
+      display.innerText = 'Error';
+      currentInput = 'Error';
+    }
+  }
+</script>
+
+</body>
+</html>
